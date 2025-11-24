@@ -1,0 +1,84 @@
+import qrcode
+import os
+from sqlalchemy.orm import Session
+from schema.pigs_schema import Pig, PigRequest
+from store.pigs_store import PigStore
+from service.pigs_scan_service import QRService
+from datetime import datetime
+from typing import Optional, List
+from fastapi import UploadFile
+import cloudinary
+import cloudinary.uploader
+
+import os
+cloudinary.config(
+    cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.getenv("CLOUDINARY_API_KEY"),
+    api_secret=os.getenv("CLOUDINARY_API_SECRET")
+)
+
+class PigService: 
+    def __init__(self, db: Session):
+        self.store = PigStore(db)
+        self.qr_service = QRService(db)
+
+    def create(self, data: PigRequest, image: UploadFile = None) -> Pig:
+        # Create the pig in DB
+        pig = Pig(**data.dict())
+        pig = self.store.create(pig)
+
+        if image:
+            result = cloudinary.uploader.upload(image.file, folder="pigs")
+            pig.image_url = result.get("secure_url")
+
+
+        # --- Generate QR code ---
+        qr_data = pig.id
+        img = qrcode.make(qr_data)
+
+        folder = "static/qrcodes"
+        os.makedirs(folder, exist_ok=True)
+        file_path = f"{folder}/{pig.id}.png"
+        img.save(file_path)
+
+        # Save QR URL in the pig and update
+        pig.qr_url = f"/{file_path}"
+        self.store.update(pig)
+
+        return pig
+    
+    def get_by_id(self, pig_id: str) -> Optional[Pig]:
+        return self.store.get_by_id(pig_id)
+    
+    def get_all (self, skip: int = 0, limit: int = 100) -> List[Pig]:
+        return self.store.get_all(skip, limit)
+    
+    def get_pigs_by_cage_id(self, cage_id: str, skip: int = 0, limit: int = 100) -> List[Pig]:
+      """
+      Return all pigs that belong to the given cage.
+      """
+      return self.store.get_pigs_by_cage_id(cage_id, skip=skip, limit=limit)
+    
+    def update(self, pig_id: str, data: PigRequest, image: UploadFile = None) -> Optional[Pig]:
+      pig = self.get_by_id(pig_id)
+      if not pig:
+         return None
+ 
+    # Update all fields from PigRequest
+      for key, value in data.dict().items():
+          setattr(pig, key, value)
+
+    # Update image if a new file is uploaded
+      if image:
+          result = cloudinary.uploader.upload(image.file, folder="pigs")
+          pig.image_url = result.get("secure_url")
+
+      pig.updatedAt = datetime.utcnow()
+      return self.store.update(pig)
+
+    
+    def delete (self, pig_id: str) -> Optional[Pig]:
+        pig = self.get_by_id(pig_id)
+        if not pig:
+            return None
+        return self.store.delete(pig)

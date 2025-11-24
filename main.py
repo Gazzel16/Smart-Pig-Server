@@ -1,0 +1,29 @@
+from fastapi import FastAPI
+from database import Base, engine
+from routes.cages_route import router as cage_router
+from routes.pigs_route import router as pig_router
+from routes.pigs_scan_route import router as qr_route
+from fastapi.staticfiles import StaticFiles
+
+# ---------------- CREATE DATABASE TABLES ----------------
+Base.metadata.create_all(bind=engine)
+
+# ---------------- INITIALIZE APP ----------------
+app = FastAPI(
+    title="Smart Pig Server",
+    description="Smart Pig",
+    version="1.0.0"
+)
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+# ---------------- INITIALIZE ROUTES ENDPOINT ----------------
+app.include_router(cage_router, prefix="/api/cages", tags=["Cages"])
+app.include_router(pig_router, prefix="/api/pigs", tags=["Pigs"])
+app.include_router(qr_route, prefix="/api/pig_scan", tags=["Pigs Qr Code"])
+
+
+# ---------------- ROOT ENDPOINT ----------------
+@app.get("/")
+def root():
+    return {"message": "Welcome to MuntiRent API!"}

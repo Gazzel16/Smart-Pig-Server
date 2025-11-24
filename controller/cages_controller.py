@@ -1,0 +1,42 @@
+from fastapi import HTTPException
+from sqlalchemy.orm import Session
+from typing import Any, List, Optional
+from service.cages_service import CageService
+from schema.cages_schema import(
+    Cage,
+    CageRequest,
+     )
+
+class CageController:
+    def __init__(self, db: Session):
+        self.service = CageService(db)
+
+    def create(self, data: CageRequest) -> Cage:
+        try:
+            return self.service.create(data.dict())
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=str(e))
+        
+    def get_by_id(self, cage_id: str) -> Cage:
+        cage = self.service.get_by_id(cage_id)
+        if not cage:
+            raise HTTPException(status_code=404, detail="Cage not found")
+        return cage
+    
+    def get_all(self, skip: int = 0, limit: int = 100) -> List[Cage]:
+        try:
+            return self.service.get_all(skip, limit)
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=str(e))
+        
+    def update(self, cage_id: str, data: CageRequest) -> Cage:
+        updated = self.service.update(cage_id, data.dict())
+        if not updated:
+            raise HTTPException(status_code=404, detail="Cage not found")
+        return updated
+    
+    def delete(self, cage_id:str) -> Cage:
+        deleted = self.service.delete(cage_id)
+        if not deleted:
+            raise HTTPException(status_code=404, detail="Cage not found")
+        return deleted
