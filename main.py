@@ -1,8 +1,11 @@
 from fastapi import FastAPI
 from database import Base, engine
+
 from routes.cages_route import router as cage_router
 from routes.pigs_route import router as pig_router
 from routes.pigs_scan_route import router as qr_route
+from routes.chat_bot_route import router as chat_bot_route
+
 from fastapi.staticfiles import StaticFiles
 
 # ---------------- CREATE DATABASE TABLES ----------------
@@ -21,6 +24,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 app.include_router(cage_router, prefix="/api/cages", tags=["Cages"])
 app.include_router(pig_router, prefix="/api/pigs", tags=["Pigs"])
 app.include_router(qr_route, prefix="/api/pig_scan", tags=["Pigs Qr Code"])
+app.include_router(chat_bot_route, prefix="/api/chat_bot", tags=["ChatBot"])
 
 
 # ---------------- ROOT ENDPOINT ----------------
