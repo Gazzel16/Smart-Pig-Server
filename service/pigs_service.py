@@ -1,7 +1,7 @@
 import qrcode
 import os
 from sqlalchemy.orm import Session
-from schema.pigs_schema import Pig, PigRequest
+from schema.pigs_schema import Pig, PigRequest, PigBuyerName
 from store.pigs_store import PigStore
 from service.pigs_scan_service import QRService
 from datetime import datetime
@@ -75,6 +75,16 @@ class PigService:
 
       pig.updatedAt = datetime.utcnow()
       return self.store.update(pig)
+    
+    def pig_buyer_name(self, pig_id: str, data: PigBuyerName):
+        pig = self.get_by_id(pig_id)
+        if not pig:
+            return None
+        
+        pig.buyerName = data.buyerName
+        pig.updatedAt = datetime.utcnow()
+
+        return self.store.update(pig)
 
     
     def delete (self, pig_id: str) -> Optional[Pig]:

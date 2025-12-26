@@ -2,7 +2,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from typing import List
 from service.pigs_service import PigService
-from schema.pigs_schema import PigRequest, PigResponse, Pig
+from schema.pigs_schema import PigRequest, PigResponse, Pig, PigBuyerName
 from fastapi import UploadFile
 
 class PigController:
@@ -32,6 +32,13 @@ class PigController:
        if not pig:
            raise HTTPException(status_code=404, detail="Pig not found")
        return self._to_response(pig)
+    
+    def pig_buyer_name(self, pig_id: str, data: PigBuyerName) -> PigResponse:
+        pig = self.service.pig_buyer_name(pig_id, data)
+        if not pig:
+            raise HTTPException(status_code=404, detail="Pig not found")
+        
+        return self._to_response(pig)
 
     def delete(self, pig_id: str) -> PigResponse:
         pig = self.service.delete(pig_id)

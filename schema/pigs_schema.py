@@ -100,3 +100,6 @@ class PigRequest(BaseModel):
     origin: Optional[str] = None
     buyerName: Optional[str] = None
 
+class PigBuyerName(BaseModel):
+    buyerName: Optional[str] = None
+

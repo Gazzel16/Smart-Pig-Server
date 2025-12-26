@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from database import get_db
 from controller.pigs_controller import PigController
-from schema.pigs_schema import PigRequest, PigResponse
+from schema.pigs_schema import PigRequest, PigResponse, PigBuyerName
 from typing import List
 from fastapi import Form, File, UploadFile
 from datetime import datetime
@@ -204,7 +204,20 @@ async def update_pig(
     )
     return controller.update(pig_id, data, image)
 
+# ---------------- PATCH PIG BUYER NAME ----------------
 
+@router.patch(
+        "/{pig_id}/buyer_name",
+        response_model=PigResponse,
+        summary="Update buyer name only"
+)
+
+def update_pig_buyer_name(
+    pig_id: str,
+    data: PigBuyerName,
+    controller: PigController = Depends(get_controller)
+):
+    return controller.pig_buyer_name(pig_id, data)
 
 # ---------------- DELETE ----------------
 @router.delete(
