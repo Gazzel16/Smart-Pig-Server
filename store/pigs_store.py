@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 from schema.pigs_schema import Pig, PigRequest
 from datetime import datetime
 from typing import Optional, List
+from sqlalchemy import func
 
 class PigStore:
     def __init__(self, db: Session):
@@ -27,6 +28,28 @@ class PigStore:
         .limit(limit)
         .all()
     )
+     
+    def get_sold_pigs_count(self):
+        return(
+            self.db.query(func.count(Pig.id))
+            .filter(Pig.isSold == True)
+            .scalar()
+        )
+        
+    def get_unsold_pigs_count(self):
+        return(
+            self.db.query(func.count(Pig.id))
+            .filter(Pig.isSold == False)
+            .scalar()
+        )
+    
+    def get_total_earnings(self):
+        return(
+            self.db.query(func.coalesce(func.sum(Pig.price), 0))
+            .filter(Pig.isSold == True)
+            .scalar()
+        )
+    
 
     def update(self, pig: Pig) -> Pig:
         self.db.commit()

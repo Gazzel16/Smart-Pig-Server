@@ -2,7 +2,14 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from typing import List
 from service.pigs_service import PigService
-from schema.pigs_schema import PigRequest, PigResponse, Pig, PigBuyerName
+from schema.pigs_schema import(
+    PigRequest,
+    PigResponse,
+    Pig,
+    PigBuyerName,
+    PigCountResponse,
+    PigAnalyticsResponse
+    )
 from fastapi import UploadFile
 
 class PigController:
@@ -26,6 +33,17 @@ class PigController:
     def get_pigs_by_cage_id(self, cage_id: str, skip: int = 0, limit: int = 100) -> List[PigResponse]:
        pigs = self.service.get_pigs_by_cage_id(cage_id, skip, limit)
        return [self._to_response(p) for p in pigs]
+   
+    def get_pigs_count_by_cage_id(self, cage_id: str) -> PigCountResponse:
+       return self.service.get_pigs_count_by_cage_id(cage_id)
+   
+    def get_pigs_analytics(self) -> PigAnalyticsResponse:
+        data = self.service.get_pig_analytics()
+        return PigAnalyticsResponse(**data)
+    
+    def get_analytics_for_period(self, year: int, month: int) -> PigAnalyticsResponse:
+        data = self.service.get_analytics_for_period(year=year, month=month)
+        return PigAnalyticsResponse(**data)
 
     def update(self, pig_id: str, data: PigRequest, image: UploadFile = None) -> PigResponse:
        pig = self.service.update(pig_id, data, image)

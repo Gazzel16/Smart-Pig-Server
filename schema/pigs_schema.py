@@ -102,4 +102,12 @@ class PigRequest(BaseModel):
 
 class PigBuyerName(BaseModel):
     buyerName: Optional[str] = None
+    isSold: Optional[bool] = None
 
+class PigCountResponse(BaseModel):
+    pigsCount: int
+    
+class PigAnalyticsResponse(BaseModel):
+    soldPigs: int
+    unsoldPigs: int
+    totalEarnings: float

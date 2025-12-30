@@ -1,7 +1,7 @@
 import qrcode
 import os
 from sqlalchemy.orm import Session
-from schema.pigs_schema import Pig, PigRequest, PigBuyerName
+from schema.pigs_schema import Pig, PigRequest, PigBuyerName, PigCountResponse
 from store.pigs_store import PigStore
 from service.pigs_scan_service import QRService
 from datetime import datetime
@@ -9,6 +9,7 @@ from typing import Optional, List
 from fastapi import UploadFile
 import cloudinary
 import cloudinary.uploader
+from sqlalchemy import func
 
 import os
 cloudinary.config(
@@ -59,6 +60,38 @@ class PigService:
       """
       return self.store.get_pigs_by_cage_id(cage_id, skip=skip, limit=limit)
     
+    def get_pigs_count_by_cage_id(self, cage_id: str) -> PigCountResponse:
+        pigs = self.get_pigs_by_cage_id(cage_id)
+        return PigCountResponse(pigsCount=len(pigs))
+    
+    #Analytics for pigs earnings and count
+    def get_pig_analytics(self):
+        return{
+        "soldPigs": self.store.get_sold_pigs_count(),
+        "unsoldPigs": self.store.get_unsold_pigs_count(),
+        "totalEarnings": self.store.get_total_earnings()
+        }
+    
+    def get_analytics_for_period(self, year: int = None, month: int = None):
+        query = self.store.db.query(Pig)
+        
+        if year and month:
+            query = query.filter(
+                func.extract("year", Pig.createdAt) == year,
+                func.extract("month", Pig.createdAt) == month,
+            )
+            
+        sold_count = query.filter(Pig.isSold == True).count()
+        unsold_count = query.filter(Pig.isSold == False).count()
+        total_earnings = query.filter(Pig.isSold == True).with_entities(func.coalesce(func.sum(Pig.price), 0)).scalar() 
+        
+        return {
+        "soldPigs": sold_count,
+        "unsoldPigs": unsold_count,
+        "totalEarnings": total_earnings
+        }
+            
+    
     def update(self, pig_id: str, data: PigRequest, image: UploadFile = None) -> Optional[Pig]:
       pig = self.get_by_id(pig_id)
       if not pig:
@@ -78,9 +111,11 @@ class PigService:
     
     def pig_buyer_name(self, pig_id: str, data: PigBuyerName):
         pig = self.get_by_id(pig_id)
+
         if not pig:
             return None
         
+        pig.isSold = data.isSold
         pig.buyerName = data.buyerName
         pig.updatedAt = datetime.utcnow()
 

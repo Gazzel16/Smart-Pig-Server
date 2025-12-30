@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from database import get_db
 from controller.pigs_controller import PigController
-from schema.pigs_schema import PigRequest, PigResponse, PigBuyerName
+from schema.pigs_schema import PigRequest, PigResponse, PigBuyerName, PigCountResponse
 from typing import List
 from fastapi import Form, File, UploadFile
 from datetime import datetime
@@ -68,6 +68,19 @@ async def create_pig(
         weight=weight
     )
     return controller.create(data, image)
+# ---------------- PIGS COUNT ----------------
+@router.get(
+    "/cages/{cage_id}/pigs/count",
+    response_model=PigCountResponse,
+    summary="Get the number of pigs in a cage",
+    description="Returns the total number of pigs that belong to the specified cage.",
+)
+def get_pig_count(cage_id: str, db: Session = Depends(get_db)):
+    """
+    Get pigs count by cage ID.
+    """
+    controller = PigController(db)
+    return controller.get_pigs_count_by_cage_id(cage_id)
 
 # ---------------- READ PIG BY CAGE ID ----------------
 @router.get(
@@ -147,6 +160,33 @@ def get_pig(pig_id: str, controller: PigController = Depends(get_controller)):
     Retrieve a single pig by its UUID.
     """
     return controller.get_by_id(pig_id)
+
+# ---------------- ANALYTICS ----------------
+@router.get(
+    "/analytics/summary",
+    summary="Get pigs analytics",
+    description="Returns the number of sold and unsold pigs and the total earnings",
+)
+def get_pigs_analytics(controller: PigController = Depends(get_controller)):
+    """
+    Retrieve analytics about pigs.
+    """
+    return controller.get_pigs_analytics()
+
+@router.get(
+    "/analytics/summary/{year}/{month}",
+    summary="Get pigs analytics by period",
+    description="Returns the number of sold and unsold pigs and the total earnings by period",
+)
+def get_analytics_for_period(
+    year: int,
+    month: int,
+    controller: PigController = Depends(get_controller)
+    ):
+    """
+    Retrieve analytics about pigs.
+    """
+    return controller.get_analytics_for_period(year=year, month=month)
 
 # ---------------- UPDATE ----------------
 @router.put(
