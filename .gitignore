@@ -11,3 +11,6 @@ __pycache__/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Firebase service account (FCM)
+smart_pig_firebase_service_account.json
