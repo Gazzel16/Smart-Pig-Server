@@ -14,3 +14,5 @@ Thumbs.db
 
 # Firebase service account (FCM)
 smart_pig_firebase_service_account.json
+
+static/qrcodes/
