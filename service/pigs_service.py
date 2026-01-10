@@ -10,6 +10,7 @@ from fastapi import UploadFile
 import cloudinary
 import cloudinary.uploader
 from sqlalchemy import func
+from datetime import date
 
 import os
 cloudinary.config(
@@ -26,6 +27,16 @@ class PigService:
     def create(self, data: PigRequest, image: UploadFile = None) -> Pig:
         # Create the pig in DB
         pig = Pig(**data.dict())
+        
+        today = date.today()
+        birthDate = datetime.strptime(pig.birthDate, "%Y-%m-%d").date()
+        
+        age = today.year - birthDate.year
+        if (today.month, today.day) < (birthDate.month, birthDate.day):
+            age -= 1
+            
+        pig.age = age
+        
         pig = self.store.create(pig)
 
         if image:
