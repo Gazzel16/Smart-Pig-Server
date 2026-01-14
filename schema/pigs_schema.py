@@ -41,13 +41,18 @@ class Pig(Base):
     createdAt = Column(DateTime, default=datetime.utcnow)
     updatedAt = Column(DateTime, default=datetime.utcnow)
 
+# ------------------- Link to users -------------------
+    user_id = Column(CHAR(36), ForeignKey("users.id"), nullable=False)
+    
 # ------------------- Relationships -------------------
     cage = relationship("Cage", back_populates="pigs")
+    user = relationship("User", back_populates="pigs")
 
 
 
 # ------------------- Pydantic Response -------------------
 class PigResponse(BaseModel):
+    user_id: str
     id: str                     # UUID string
     name: str
     breed: Optional[str] = None

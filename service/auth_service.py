@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from schema.user_schema import User
 from store.user_store import UserStore
 from utils.hashed_password import hash_password, verify_password
+from utils.jwt import create_access_token
 
 class AuthService:
     
@@ -36,4 +37,9 @@ class AuthService:
         if not verify_password(password, user.password):
             raise ValueError("Invalid email or password")
         
-        return user
+        token = create_access_token({"user_id": user.id})
+        
+        return {
+            "access_token": token,
+            "token_type": "bearer"
+        }

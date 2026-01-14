@@ -1,5 +1,4 @@
 from database import get_db
-
 from sqlalchemy.orm import Session
 from schema.cages_schema import Cage, CageRequest
 from typing import List, Optional
@@ -16,13 +15,22 @@ class CageStore:
         self.db.refresh(cage)
         return cage
 
-    # Get cage by ID
-    def get_by_id(self, cage_id: str) -> Optional[Cage]:
-        return self.db.query(Cage).filter(Cage.id == cage_id).first()
+    # Get cage by ID (optionally per user)
+    def get_by_id(self, cage_id: str, user_id: Optional[str] = None) -> Optional[Cage]:
+        query = self.db.query(Cage).filter(Cage.id == cage_id)
+        if user_id:
+            query = query.filter(Cage.user_id == user_id)
+        return query.first()
 
-    # Get all cages with optional pagination
-    def get_all(self, skip: int = 0, limit: int = 100) -> List[Cage]:
-        return self.db.query(Cage).offset(skip).limit(limit).all()
+    # Get all cages for a user
+    def get_all(self, user_id: str, skip: int = 0, limit: int = 100) -> List[Cage]:
+        return (
+            self.db.query(Cage)
+            .filter(Cage.user_id == user_id)
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
 
     # Update a cage
     def update(self, cage: Cage) -> Cage:
@@ -37,13 +45,17 @@ class CageStore:
         self.db.commit()
         return cage
 
-    # Optionally, get cage with its pigs
-    def get_with_pigs(self, cage_id: str) -> Optional[Cage]:
-        return self.db.query(Cage).filter(Cage.id == cage_id).first()
+    # Get cage with pigs (optionally per user)
+    def get_with_pigs(self, cage_id: str, user_id: Optional[str] = None) -> Optional[Cage]:
+        query = self.db.query(Cage).filter(Cage.id == cage_id)
+        if user_id:
+            query = query.filter(Cage.user_id == user_id)
+        return query.first()
+
 
 def cages_db():
     db = next(get_db())
     try:
-      yield db
+        yield db
     finally:
-       db.close()
+        db.close()

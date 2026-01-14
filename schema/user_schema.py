@@ -20,4 +20,8 @@ class User(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
+# ------------------- Relationships -------------------
+    pigs = relationship("Pig", back_populates="user")
+    cage = relationship("Cage", back_populates="user")
+    
     

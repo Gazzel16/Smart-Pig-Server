@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from database import get_db
-from model.auth_model import SignupRequest, SignupResponse, LoginRequest, LoginResponse
+from model.auth_model import SignupRequest, SignupResponse, LoginRequest
 from controller.auth_controller import AuthController
 
-router = APIRouter(prefix="/auth", tags=["Auth"])
+router = APIRouter()
 
 # Signup
 @router.post(
@@ -30,5 +30,5 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
     """
     Authenticate user and return user info.
     """
-    AuthController.login(db, payload)
-    return {"message": "Successfully logged in"}
+    token_data  = AuthController.login(db, payload)
+    return {"message": "Successfully logged in", "token": token_data}

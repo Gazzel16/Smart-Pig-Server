@@ -14,43 +14,51 @@ class PigStore:
         self.db.refresh(pig)
         return pig
     
-    def get_by_id(self, pig_id: str) -> Optional[Pig]:
-        return self.db.query(Pig).filter(Pig.id == pig_id).first()
+    def get_by_id(self, pig_id: str, user_id: Optional[str] = None) -> Optional[Pig]:
+        query = self.db.query(Pig).filter(Pig.id == pig_id)
+        if user_id:
+            query = query.filter(Pig.user_id == user_id)
+        return query.first()
     
-    def get_all(self, skip: int = 0, limit: int = 100) -> List[Pig]:
-        return self.db.query(Pig).offset(skip).limit(limit).all()
+    def get_all(self, user_id: str, skip: int = 0, limit: int = 100) -> List[Pig]:
+        return (
+            self.db.query(Pig)
+            .filter(Pig.user_id == user_id)
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
     
-    def get_pigs_by_cage_id(self, cage_id: str, skip: int = 0, limit: int = 100) -> List[Pig]:
-     return (
-        self.db.query(Pig)
-        .filter(Pig.cageId == cage_id)
-        .offset(skip)
-        .limit(limit)
-        .all()
-    )
+    def get_pigs_by_cage_id(self, user_id: str, cage_id: str, skip: int = 0, limit: int = 100) -> List[Pig]:
+        return (
+            self.db.query(Pig)
+            .filter(Pig.user_id == user_id, Pig.cageId == cage_id)
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
      
-    def get_sold_pigs_count(self):
+    def get_sold_pigs_count(self, user_id: str):
         return(
             self.db.query(func.count(Pig.id))
-            .filter(Pig.isSold == True)
+            .filter(Pig.user_id == user_id, Pig.isSold == True)
             .scalar()
         )
         
-    def get_unsold_pigs_count(self):
+    def get_unsold_pigs_count(self, user_id: str):
         return(
             self.db.query(func.count(Pig.id))
-            .filter(Pig.isSold == False)
+            .filter(Pig.user_id == user_id, Pig.isSold == False)
             .scalar()
         )
     
-    def get_total_earnings(self):
+    def get_total_earnings(self, user_id: str):
         return(
             self.db.query(func.coalesce(func.sum(Pig.price), 0))
-            .filter(Pig.isSold == True)
+            .filter(Pig.user_id == user_id, Pig.isSold == True)
             .scalar()
         )
     
-
     def update(self, pig: Pig) -> Pig:
         self.db.commit()
         self.db.refresh(pig)
