@@ -24,9 +24,10 @@ class PigService:
         self.store = PigStore(db)
         self.qr_service = QRService(db)
 
-    def create(self, data: PigRequest, image: UploadFile = None) -> Pig:
+    def create(self, user_id: str, data: PigRequest, image: UploadFile = None) -> Pig:
         # Create the pig in DB
         pig = Pig(**data.dict())
+        pig.user_id = user_id
         
         today = date.today()
         birthDate = datetime.strptime(pig.birthDate, "%Y-%m-%d").date()
@@ -59,32 +60,32 @@ class PigService:
 
         return pig
     
-    def get_by_id(self, pig_id: str) -> Optional[Pig]:
-        return self.store.get_by_id(pig_id)
+    def get_by_id(self, pig_id: str, user_id: str) -> Optional[Pig]:
+        return self.store.get_by_id(pig_id, user_id)
     
-    def get_all (self, skip: int = 0, limit: int = 100) -> List[Pig]:
-        return self.store.get_all(skip, limit)
+    def get_all (self, user_id: str, skip: int = 0, limit: int = 100) -> List[Pig]:
+        return self.store.get_all(user_id=user_id, skip=skip, limit=limit)
     
-    def get_pigs_by_cage_id(self, cage_id: str, skip: int = 0, limit: int = 100) -> List[Pig]:
+    def get_pigs_by_cage_id(self, user_id: str, cage_id: str, skip: int = 0, limit: int = 100) -> List[Pig]:
       """
       Return all pigs that belong to the given cage.
       """
-      return self.store.get_pigs_by_cage_id(cage_id, skip=skip, limit=limit)
+      return self.store.get_pigs_by_cage_id(user_id=user_id, cage_id=cage_id, skip=skip, limit=limit)
     
-    def get_pigs_count_by_cage_id(self, cage_id: str) -> PigCountResponse:
-        pigs = self.get_pigs_by_cage_id(cage_id)
+    def get_pigs_count_by_cage_id(self, user_id: str, cage_id: str) -> PigCountResponse:
+        pigs = self.get_pigs_by_cage_id(user_id, cage_id)
         return PigCountResponse(pigsCount=len(pigs))
     
     #Analytics for pigs earnings and count
-    def get_pig_analytics(self):
+    def get_pig_analytics(self, user_id: str):  
         return{
-        "soldPigs": self.store.get_sold_pigs_count(),
-        "unsoldPigs": self.store.get_unsold_pigs_count(),
-        "totalEarnings": self.store.get_total_earnings()
+        "soldPigs": self.store.get_sold_pigs_count(user_id),
+        "unsoldPigs": self.store.get_unsold_pigs_count(user_id),
+        "totalEarnings": self.store.get_total_earnings(user_id)
         }
     
-    def get_analytics_for_period(self, year: int = None, month: int = None):
-        query = self.store.db.query(Pig)
+    def get_analytics_for_period(self, user_id: str, year: int = None, month: int = None):
+        query = self.store.db.query(Pig).filter(Pig.user_id == user_id)
         
         if year and month:
             query = query.filter(
@@ -103,9 +104,9 @@ class PigService:
         }
             
     
-    def update(self, pig_id: str, data: PigRequest, image: UploadFile = None) -> Optional[Pig]:
-      pig = self.get_by_id(pig_id)
-      if not pig:
+    def update(self, user_id: str, pig_id: str, data: PigRequest, image: UploadFile = None) -> Optional[Pig]:
+      pig = self.get_by_id(pig_id, user_id)
+      if not pig or pig.user_id != user_id:
          return None
  
     # Update all fields from PigRequest
@@ -120,8 +121,8 @@ class PigService:
       pig.updatedAt = datetime.utcnow()
       return self.store.update(pig)
     
-    def pig_buyer_name(self, pig_id: str, data: PigBuyerName):
-        pig = self.get_by_id(pig_id)
+    def pig_buyer_name(self, user_id: str, pig_id: str, data: PigBuyerName):
+        pig = self.get_by_id(pig_id, user_id)
 
         if not pig:
             return None
@@ -133,8 +134,8 @@ class PigService:
         return self.store.update(pig)
 
     
-    def delete (self, pig_id: str) -> Optional[Pig]:
-        pig = self.get_by_id(pig_id)
-        if not pig:
+    def delete (self, user_id: str, pig_id: str) -> Optional[Pig]:
+        pig = self.get_by_id(pig_id, user_id)
+        if not pig or pig.user_id != user_id:
             return None
         return self.store.delete(pig)

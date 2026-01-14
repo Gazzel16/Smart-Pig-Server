@@ -16,59 +16,64 @@ class PigController:
     def __init__(self, db: Session):
         self.service = PigService(db)
 
-    def create(self, data: PigRequest, image: UploadFile = None) -> PigResponse:
-        pig = self.service.create(data, image)
-        return self._to_response(pig)
+    def create(self, user_id: str, data: PigRequest, image: UploadFile = None) -> PigResponse:
+        pig = self.service.create(user_id=user_id, data=data, image=image)
+        return self._to_response(user_id, pig)
 
-    def get_by_id(self, pig_id: str) -> PigResponse:
-        pig = self.service.get_by_id(pig_id)
+    def get_by_id(self, pig_id: str, user_id: str) -> PigResponse:
+        pig = self.service.get_by_id(pig_id=pig_id, user_id=user_id)
         if not pig:
             raise HTTPException(status_code=404, detail="Pig not found")
-        return self._to_response(pig)
+        return self._to_response(user_id,pig)
 
-    def get_all(self, skip: int = 0, limit: int = 100) -> List[PigResponse]:
-        pigs = self.service.get_all(skip, limit)
-        return [self._to_response(p) for p in pigs]
+    def get_all(self, user_id: str, skip: int = 0, limit: int = 100) -> List[PigResponse]:
+        pigs = self.service.get_all(user_id=user_id, skip=skip, limit=limit)
+        return [self._to_response(user_id, p) for p in pigs]
 
-    def get_pigs_by_cage_id(self, cage_id: str, skip: int = 0, limit: int = 100) -> List[PigResponse]:
-       pigs = self.service.get_pigs_by_cage_id(cage_id, skip, limit)
-       return [self._to_response(p) for p in pigs]
+    def get_pigs_by_cage_id(self, user_id: str, cage_id: str, skip: int = 0, limit: int = 100) -> List[PigResponse]:
+       pigs = self.service.get_pigs_by_cage_id(user_id, cage_id, skip, limit)
+       return [self._to_response(user_id, p) for p in pigs]
    
-    def get_pigs_count_by_cage_id(self, cage_id: str) -> PigCountResponse:
-       return self.service.get_pigs_count_by_cage_id(cage_id)
+    def get_pigs_count_by_cage_id(self, cage_id: str,user_id: str) -> PigCountResponse:
+       return self.service.get_pigs_count_by_cage_id(cage_id, user_id)
    
-    def get_pigs_analytics(self) -> PigAnalyticsResponse:
-        data = self.service.get_pig_analytics()
+    def get_pigs_analytics(self, user_id:str) -> PigAnalyticsResponse:
+        data = self.service.get_pig_analytics(user_id)
         return PigAnalyticsResponse(**data)
     
-    def get_analytics_for_period(self, year: int, month: int) -> PigAnalyticsResponse:
-        data = self.service.get_analytics_for_period(year=year, month=month)
+    def get_analytics_for_period(self, user_id:str, year: int, month: int) -> PigAnalyticsResponse:
+        data = self.service.get_analytics_for_period(user_id=user_id, year=year, month=month)
         return PigAnalyticsResponse(**data)
 
-    def update(self, pig_id: str, data: PigRequest, image: UploadFile = None) -> PigResponse:
-       pig = self.service.update(pig_id, data, image)
+    def update(self,user_id: str, pig_id: str, data: PigRequest, image: UploadFile = None) -> PigResponse:
+       pig = self.service.update(user_id, pig_id, data, image)
        if not pig:
            raise HTTPException(status_code=404, detail="Pig not found")
-       return self._to_response(pig)
+       return self._to_response(user_id, pig)
     
-    def pig_buyer_name(self, pig_id: str, data: PigBuyerName) -> PigResponse:
-        pig = self.service.pig_buyer_name(pig_id, data)
+    def pig_buyer_name(self,user_id:str, pig_id: str, data: PigBuyerName) -> PigResponse:
+        pig = self.service.pig_buyer_name(user_id,pig_id, data)
         if not pig:
             raise HTTPException(status_code=404, detail="Pig not found")
         
-        return self._to_response(pig)
+        return self._to_response(user_id, pig)
 
-    def delete(self, pig_id: str) -> PigResponse:
-        pig = self.service.delete(pig_id)
+    def delete(self, user_id:str, pig_id: str) -> PigResponse:
+        pig = self.service.delete(user_id, pig_id)
         if not pig:
             raise HTTPException(status_code=404, detail="Pig not found")
-        return self._to_response(pig)
+        return self._to_response(user_id, pig)
 
-    def _to_response(self, pig: Pig) -> PigResponse:
+    def _to_response(self,user_id: str, pig: Pig) -> PigResponse:
+        
+      if pig.user_id != user_id:
+          raise HTTPException(status_code=403, detail="Forbidden")
     # Include cage name if available
       cage_name = pig.cage.name if pig.cage else None
 
       return PigResponse(
+        user_id=user_id,
+          
         id=pig.id,
         name=pig.name,
         breed=pig.breed,
@@ -77,7 +82,7 @@ class PigController:
         illness=pig.illness,
         vaccine=pig.vaccine,
 
-        # ⭐ Added new fields
+        # Added new fields
         vaccineDate=pig.vaccineDate,
         vaccineNextDue=pig.vaccineNextDue,
         healthStatus=pig.healthStatus,

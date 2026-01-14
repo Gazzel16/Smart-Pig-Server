@@ -6,9 +6,13 @@ from routes.pigs_route import router as pig_router
 from routes.pigs_scan_route import router as qr_route
 from routes.chat_bot_route import router as chat_bot_route
 from routes.environment_alert_route import router as environment_alert_route
+from routes.auth_route import router as auth_route
 
 from fastapi.staticfiles import StaticFiles
 from config.trigger_notification_config import run_notification
+
+from fastapi.security import OAuth2PasswordBearer
+
 # ---------------- CREATE DATABASE TABLES ----------------
 Base.metadata.create_all(bind=engine)
 
@@ -19,6 +23,7 @@ app = FastAPI(
     version="1.0.0"
 )
 
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # ---------------- INITIALIZE ROUTES ENDPOINT ----------------
@@ -27,6 +32,7 @@ app.include_router(pig_router, prefix="/api/pigs", tags=["Pigs"])
 app.include_router(qr_route, prefix="/api/pig_scan", tags=["Pigs Qr Code"])
 app.include_router(chat_bot_route, prefix="/api/chat_bot", tags=["ChatBot"])
 app.include_router(environment_alert_route, prefix="/api/environment_alert_notif")
+app.include_router(auth_route, prefix="/api/authentication")
 
 
 # ---------------- ROOT ENDPOINT ----------------
