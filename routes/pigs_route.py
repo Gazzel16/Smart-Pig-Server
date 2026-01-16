@@ -2,10 +2,11 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from database import get_db
 from controller.pigs_controller import PigController
-from schema.pigs_schema import PigRequest, PigResponse, PigBuyerName, PigCountResponse
+from model.pig_model import PigRequest, PigResponse, PigBuyerName, PigCountResponse
 from typing import List
 from fastapi import Form, File, UploadFile
 from datetime import datetime
+from utils.dependencies import get_current_user_id 
 
 
 router = APIRouter()
@@ -41,6 +42,8 @@ async def create_pig(
     birthDate: str = Form(None),
     status: str = Form(None),
     weight: str = Form(None),
+    
+    user_id: str = Depends(get_current_user_id),
     controller: PigController = Depends(get_controller)
 ):
     """
@@ -65,9 +68,11 @@ async def create_pig(
         gender=gender,
         birthDate=birthDate,
         status=status,
-        weight=weight
+        weight=weight,
+        user_id=user_id
     )
-    return controller.create(data, image)
+    return controller.create(user_id=user_id, data=data, image=image)
+
 # ---------------- PIGS COUNT ----------------
 @router.get(
     "/cages/{cage_id}/pigs/count",
@@ -75,12 +80,16 @@ async def create_pig(
     summary="Get the number of pigs in a cage",
     description="Returns the total number of pigs that belong to the specified cage.",
 )
-def get_pig_count(cage_id: str, db: Session = Depends(get_db)):
+def get_pig_count(
+    cage_id: str,
+    user_id: str = Depends(get_current_user_id),
+    db: Session = Depends(get_db)
+    ):
     """
     Get pigs count by cage ID.
     """
     controller = PigController(db)
-    return controller.get_pigs_count_by_cage_id(cage_id)
+    return controller.get_pigs_count_by_cage_id(cage_id, user_id=user_id)
 
 # ---------------- READ PIG BY CAGE ID ----------------
 @router.get(
@@ -90,12 +99,14 @@ def get_pig_count(cage_id: str, db: Session = Depends(get_db)):
 )
 def get_pigs_by_cage_id(
     cage_id: str,
+    user_id: str = Depends(get_current_user_id),
     skip: int = Query(0, description="Number of items to skip"),
     limit: int = Query(100, description="Maximum number of items to return"),
+    
     db: Session = Depends(get_db)
 ):
     controller = PigController(db)
-    return controller.get_pigs_by_cage_id(cage_id, skip=skip, limit=limit)
+    return controller.get_pigs_by_cage_id(user_id=user_id, cage_id=cage_id, skip=skip, limit=limit)
 
 # ---------------- READ ALL ----------------
 @router.get(
@@ -112,6 +123,7 @@ Retrieve a list of pigs with optional pagination.
 def list_pigs(
     skip: int = Query(0, ge=0, description="Number of items to skip"),
     limit: int = Query(100, gt=0, le=1000, description="Maximum number of items to return"),
+    user_id: str = Depends(get_current_user_id),
     controller: PigController = Depends(get_controller)
 ):
     """
@@ -147,7 +159,7 @@ def list_pigs(
       }
     ]
     """
-    return controller.get_all(skip, limit)
+    return controller.get_all(user_id=user_id, skip=skip, limit=limit)
 
 # ---------------- READ ONE ----------------
 @router.get(
@@ -155,11 +167,15 @@ def list_pigs(
     response_model=PigResponse,
     summary="Get a pig by ID",
 )
-def get_pig(pig_id: str, controller: PigController = Depends(get_controller)):
+def get_pig(
+    pig_id: str,
+    user_id: str = Depends(get_current_user_id),
+    controller: PigController = Depends(get_controller)
+    ):
     """
     Retrieve a single pig by its UUID.
     """
-    return controller.get_by_id(pig_id)
+    return controller.get_by_id(pig_id=pig_id, user_id=user_id)
 
 # ---------------- ANALYTICS ----------------
 @router.get(
@@ -167,11 +183,13 @@ def get_pig(pig_id: str, controller: PigController = Depends(get_controller)):
     summary="Get pigs analytics",
     description="Returns the number of sold and unsold pigs and the total earnings",
 )
-def get_pigs_analytics(controller: PigController = Depends(get_controller)):
+def get_pigs_analytics(
+    user_id: str = Depends(get_current_user_id),
+    controller: PigController = Depends(get_controller)):
     """
     Retrieve analytics about pigs.
     """
-    return controller.get_pigs_analytics()
+    return controller.get_pigs_analytics(user_id = user_id)
 
 @router.get(
     "/analytics/summary/{year}/{month}",
@@ -181,12 +199,13 @@ def get_pigs_analytics(controller: PigController = Depends(get_controller)):
 def get_analytics_for_period(
     year: int,
     month: int,
+    user_id: str = Depends(get_current_user_id),
     controller: PigController = Depends(get_controller)
     ):
     """
     Retrieve analytics about pigs.
     """
-    return controller.get_analytics_for_period(year=year, month=month)
+    return controller.get_analytics_for_period(year=year, month=month, user_id=user_id)
 
 # ---------------- UPDATE ----------------
 @router.put(
@@ -216,6 +235,8 @@ async def update_pig(
     birthDate: str = Form(None),
     status: str = Form(None),
     weight: str = Form(None),
+    
+    user_id: str = Depends(get_current_user_id),
     controller: PigController = Depends(get_controller)
 ):
     """
@@ -240,9 +261,10 @@ async def update_pig(
         gender=gender,
         birthDate=birthDate,
         status=status,
-        weight=weight
+        weight=weight,
+        user_id=user_id
     )
-    return controller.update(pig_id, data, image)
+    return controller.update(user_id=user_id, pig_id=pig_id, data=data, image=image)
 
 # ---------------- PATCH PIG BUYER NAME ----------------
 
@@ -255,9 +277,10 @@ async def update_pig(
 def update_pig_buyer_name(
     pig_id: str,
     data: PigBuyerName,
+    user_id: str = Depends(get_current_user_id),
     controller: PigController = Depends(get_controller)
 ):
-    return controller.pig_buyer_name(pig_id, data)
+    return controller.pig_buyer_name(pig_id=pig_id, data=data, user_id=user_id)
 
 # ---------------- DELETE ----------------
 @router.delete(
@@ -265,8 +288,11 @@ def update_pig_buyer_name(
     response_model=PigResponse,
     summary="Delete a pig",
 )
-def delete_pig(pig_id: str, controller: PigController = Depends(get_controller)):
+def delete_pig(
+    pig_id: str,
+    user_id: str = Depends(get_current_user_id),
+    controller: PigController = Depends(get_controller)):
     """
     Delete a pig by its UUID.
     """
-    return controller.delete(pig_id)
+    return controller.delete(pig_id=pig_id, user_id=user_id)

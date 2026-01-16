@@ -8,6 +8,7 @@ from alembic import context
 # Schema Import Files
 import schema.cages_schema
 import schema.pigs_schema
+import schema.user_schema 
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

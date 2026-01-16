@@ -41,73 +41,83 @@ class Pig(Base):
     createdAt = Column(DateTime, default=datetime.utcnow)
     updatedAt = Column(DateTime, default=datetime.utcnow)
 
+# ------------------- Link to users -------------------
+    user_id = Column(CHAR(36), ForeignKey("users.id"), nullable=False)
+    
 # ------------------- Relationships -------------------
     cage = relationship("Cage", back_populates="pigs")
+    user = relationship("User", back_populates="pigs")
+    health_history = relationship(
+        "PigHealthHistory",
+        back_populates="pig",
+        order_by="desc(PigHealthHistory.checkupDate)"
+    )
 
 
 
 # ------------------- Pydantic Response -------------------
-class PigResponse(BaseModel):
-    id: str                     # UUID string
-    name: str
-    breed: Optional[str] = None
-    age: Optional[int] = None
-    price: Optional[float] = None
-    illness: Optional[str] = None
-    vaccine: Optional[str] = None
-    isSold: Optional[bool] = None
-    cageId: Optional[str] = None
-    cageName: Optional[str] = None 
-    gender: Optional[str] = None
-    status: Optional[str] = None
-    birthDate: Optional[str] = None
-    weight: Optional[str] = None
-    qr_url: Optional[str] = None 
-    image_url: Optional[str] = None
-    vaccineDate: Optional[datetime] = None
-    vaccineNextDue: Optional[datetime] = None
-    healthStatus: Optional[str] = None
-    lastCheckup: Optional[datetime] = None
-    isAlive: Optional[bool] = True
-    origin: Optional[str] = None
-    buyerName: Optional[str] = None
-    createdAt: datetime
-    updatedAt: datetime
+# class PigResponse(BaseModel):
+#     user_id: str
+#     id: str                     # UUID string
+#     name: str
+#     breed: Optional[str] = None
+#     age: Optional[int] = None
+#     price: Optional[float] = None
+#     illness: Optional[str] = None
+#     vaccine: Optional[str] = None
+#     isSold: Optional[bool] = None
+#     cageId: Optional[str] = None
+#     cageName: Optional[str] = None 
+#     gender: Optional[str] = None
+#     status: Optional[str] = None
+#     birthDate: Optional[str] = None
+#     weight: Optional[str] = None
+#     qr_url: Optional[str] = None 
+#     image_url: Optional[str] = None
+#     vaccineDate: Optional[datetime] = None
+#     vaccineNextDue: Optional[datetime] = None
+#     healthStatus: Optional[str] = None
+#     lastCheckup: Optional[datetime] = None
+#     isAlive: Optional[bool] = True
+#     origin: Optional[str] = None
+#     buyerName: Optional[str] = None
+#     createdAt: datetime
+#     updatedAt: datetime
 
-    class Config:
-        orm_mode = True
+#     class Config:
+#         orm_mode = True
 
 
-class PigRequest(BaseModel):
-    name: str
-    breed: Optional[str] = None
-    age: Optional[int] = None
-    price: Optional[float] = None
-    illness: Optional[str] = None
-    vaccine: Optional[str] = None
-    isSold: Optional[bool] = False
-    cageId: Optional[str] = None
-    image_url: Optional[str] = None
-    gender: Optional[str] = None
-    status: Optional[str] = None
-    birthDate: Optional[str] = None
-    weight: Optional[str] = None
-    vaccineDate: Optional[datetime] = None
-    vaccineNextDue: Optional[datetime] = None
-    healthStatus: Optional[str] = None
-    lastCheckup: Optional[datetime] = None
-    isAlive: Optional[bool] = True
-    origin: Optional[str] = None
-    buyerName: Optional[str] = None
+# class PigRequest(BaseModel):
+#     name: str
+#     breed: Optional[str] = None
+#     age: Optional[int] = None
+#     price: Optional[float] = None
+#     illness: Optional[str] = None
+#     vaccine: Optional[str] = None
+#     isSold: Optional[bool] = False
+#     cageId: Optional[str] = None
+#     image_url: Optional[str] = None
+#     gender: Optional[str] = None
+#     status: Optional[str] = None
+#     birthDate: Optional[str] = None
+#     weight: Optional[str] = None
+#     vaccineDate: Optional[datetime] = None
+#     vaccineNextDue: Optional[datetime] = None
+#     healthStatus: Optional[str] = None
+#     lastCheckup: Optional[datetime] = None
+#     isAlive: Optional[bool] = True
+#     origin: Optional[str] = None
+#     buyerName: Optional[str] = None
 
-class PigBuyerName(BaseModel):
-    buyerName: Optional[str] = None
-    isSold: Optional[bool] = None
+# class PigBuyerName(BaseModel):
+#     buyerName: Optional[str] = None
+#     isSold: Optional[bool] = None
 
-class PigCountResponse(BaseModel):
-    pigsCount: int
+# class PigCountResponse(BaseModel):
+#     pigsCount: int
     
-class PigAnalyticsResponse(BaseModel):
-    soldPigs: int
-    unsoldPigs: int
-    totalEarnings: float
+# class PigAnalyticsResponse(BaseModel):
+#     soldPigs: int
+#     unsoldPigs: int
+#     totalEarnings: float

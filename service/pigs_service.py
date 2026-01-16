@@ -1,7 +1,9 @@
 import qrcode
 import os
 from sqlalchemy.orm import Session
-from schema.pigs_schema import Pig, PigRequest, PigBuyerName, PigCountResponse
+from model.pig_model import PigRequest, PigBuyerName, PigCountResponse
+from schema.pig_history_schema import PigHealthHistory 
+from schema.pigs_schema import Pig
 from store.pigs_store import PigStore
 from service.pigs_scan_service import QRService
 from datetime import datetime
@@ -24,9 +26,10 @@ class PigService:
         self.store = PigStore(db)
         self.qr_service = QRService(db)
 
-    def create(self, data: PigRequest, image: UploadFile = None) -> Pig:
+    def create(self, user_id: str, data: PigRequest, image: UploadFile = None) -> Pig:
         # Create the pig in DB
         pig = Pig(**data.dict())
+        pig.user_id = user_id
         
         today = date.today()
         birthDate = datetime.strptime(pig.birthDate, "%Y-%m-%d").date()
@@ -52,39 +55,69 @@ class PigService:
         os.makedirs(folder, exist_ok=True)
         file_path = f"{folder}/{pig.id}.png"
         img.save(file_path)
-
         # Save QR URL in the pig and update
         pig.qr_url = f"/{file_path}"
-        self.store.update(pig)
+        
+        cage_name = pig.cage.name if pig.cage else "No Cage"
+        history = PigHealthHistory(
+          pig_id=pig.id,
+          illness=pig.illness,
+          vaccine=pig.vaccine,
+          vaccineDate=pig.vaccineDate,
+          vaccineNextDue=pig.vaccineNextDue,
+          lastCheckup=pig.lastCheckup,
+          healthStatus=pig.healthStatus,
+          checkupDate=pig.lastCheckup or datetime.utcnow(),
+          
+          isAlive=pig.isAlive,
+          origin=pig.origin,
+          gender=pig.gender,
+          birthDate=pig.birthDate,
+          breed=pig.breed,
+          age=pig.age,
+          weight=pig.weight,
+          price=pig.price,
+          status=pig.status,
+          cageId=pig.cageId,
+          cageName=cage_name,
+    
+          notes=f"Pig Added In Cage: {cage_name}"
+        )
+        self.store.create_history(history)
+        print("=== HISTORY INSERTED ===")
+        print("History ID:", history.id)
+        print("Pig ID:", history.pig_id)
+        print("Checkup:", history.checkupDate)
+
 
         return pig
     
-    def get_by_id(self, pig_id: str) -> Optional[Pig]:
-        return self.store.get_by_id(pig_id)
+    def get_by_id(self, pig_id: str, user_id: str) -> Optional[Pig]:
+        return self.store.get_by_id(pig_id, user_id)
     
-    def get_all (self, skip: int = 0, limit: int = 100) -> List[Pig]:
-        return self.store.get_all(skip, limit)
+    def get_all (self, user_id: str, skip: int = 0, limit: int = 100) -> List[Pig]:
+        return self.store.get_all(user_id=user_id, skip=skip, limit=limit)
     
-    def get_pigs_by_cage_id(self, cage_id: str, skip: int = 0, limit: int = 100) -> List[Pig]:
+    def get_pigs_by_cage_id(self, user_id: str, cage_id: str, skip: int = 0, limit: int = 100) -> List[Pig]:
       """
       Return all pigs that belong to the given cage.
       """
-      return self.store.get_pigs_by_cage_id(cage_id, skip=skip, limit=limit)
+      return self.store.get_pigs_by_cage_id(user_id=user_id, cage_id=cage_id, skip=skip, limit=limit)
     
-    def get_pigs_count_by_cage_id(self, cage_id: str) -> PigCountResponse:
-        pigs = self.get_pigs_by_cage_id(cage_id)
+    def get_pigs_count_by_cage_id(self, user_id: str, cage_id: str) -> PigCountResponse:
+        pigs = self.get_pigs_by_cage_id(user_id, cage_id)
         return PigCountResponse(pigsCount=len(pigs))
     
     #Analytics for pigs earnings and count
-    def get_pig_analytics(self):
+    def get_pig_analytics(self, user_id: str):  
         return{
-        "soldPigs": self.store.get_sold_pigs_count(),
-        "unsoldPigs": self.store.get_unsold_pigs_count(),
-        "totalEarnings": self.store.get_total_earnings()
+        "soldPigs": self.store.get_sold_pigs_count(user_id),
+        "unsoldPigs": self.store.get_unsold_pigs_count(user_id),
+        "totalEarnings": self.store.get_total_earnings(user_id)
         }
     
-    def get_analytics_for_period(self, year: int = None, month: int = None):
-        query = self.store.db.query(Pig)
+    def get_analytics_for_period(self, user_id: str, year: int = None, month: int = None):
+        query = self.store.db.query(Pig).filter(Pig.user_id == user_id)
         
         if year and month:
             query = query.filter(
@@ -103,9 +136,9 @@ class PigService:
         }
             
     
-    def update(self, pig_id: str, data: PigRequest, image: UploadFile = None) -> Optional[Pig]:
-      pig = self.get_by_id(pig_id)
-      if not pig:
+    def update(self, user_id: str, pig_id: str, data: PigRequest, image: UploadFile = None) -> Optional[Pig]:
+      pig = self.get_by_id(pig_id, user_id)
+      if not pig or pig.user_id != user_id:
          return None
  
     # Update all fields from PigRequest
@@ -118,10 +151,43 @@ class PigService:
           pig.image_url = result.get("secure_url")
 
       pig.updatedAt = datetime.utcnow()
-      return self.store.update(pig)
+      updated_pig = self.store.update(pig)
+
+      cage_name = pig.cage.name if pig.cage else "No Cage"
+      history = PigHealthHistory(
+          pig_id=pig.id,
+          illness=pig.illness,
+          vaccine=pig.vaccine,
+          vaccineDate=pig.vaccineDate,
+          vaccineNextDue=pig.vaccineNextDue,
+          lastCheckup=pig.lastCheckup,
+          healthStatus=pig.healthStatus,
+          checkupDate=pig.lastCheckup or datetime.utcnow(),
+          
+          isAlive=pig.isAlive,
+          origin=pig.origin,
+          gender=pig.gender,
+          birthDate=pig.birthDate,
+          breed=pig.breed,
+          age=pig.age,
+          weight=pig.weight,
+          price=pig.price,
+          status=pig.status,
+          cageId=pig.cageId,
+          cageName=cage_name,
+          
+          notes=f"Pig Updated In Cage: {cage_name}"
+      )
+      self.store.create_history(history)
+      print("=== HISTORY INSERTED ===")
+      print("History ID:", history.id)
+      print("Pig ID:", history.pig_id)
+      print("Checkup:", history.checkupDate)
+      
+      return updated_pig
     
-    def pig_buyer_name(self, pig_id: str, data: PigBuyerName):
-        pig = self.get_by_id(pig_id)
+    def pig_buyer_name(self, user_id: str, pig_id: str, data: PigBuyerName):
+        pig = self.get_by_id(pig_id, user_id)
 
         if not pig:
             return None
@@ -133,8 +199,8 @@ class PigService:
         return self.store.update(pig)
 
     
-    def delete (self, pig_id: str) -> Optional[Pig]:
-        pig = self.get_by_id(pig_id)
-        if not pig:
+    def delete (self, user_id: str, pig_id: str) -> Optional[Pig]:
+        pig = self.get_by_id(pig_id, user_id)
+        if not pig or pig.user_id != user_id:
             return None
         return self.store.delete(pig)
