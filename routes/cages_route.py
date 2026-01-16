@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from typing import List
 
 from database import get_db
-from schema.cages_schema import CageResponse, CageRequest
+from model.cage_model import CageResponse, CageRequest
 from controller.cages_controller import CageController
 from utils.dependencies import get_current_user_id 
 

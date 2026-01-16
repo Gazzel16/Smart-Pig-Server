@@ -1,6 +1,6 @@
 from fastapi import HTTPException
 from service.pigs_scan_service import QRService
-from schema.pigs_schema import PigResponse
+from model.pig_model import PigResponse
 
 class QRController:
     def __init__(self, qr_service: QRService):
