@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
-from schema.pigs_schema import Pig, PigRequest
+from schema.pigs_schema import Pig
+from schema.pig_history_schema import PigHealthHistory
 from datetime import datetime
 from typing import Optional, List
 from sqlalchemy import func
@@ -58,6 +59,12 @@ class PigStore:
             .filter(Pig.user_id == user_id, Pig.isSold == True)
             .scalar()
         )
+        
+    def create_history(self, history: PigHealthHistory):
+        self.db.add(history)
+        self.db.commit()
+        self.db.refresh(history)
+        return history
     
     def update(self, pig: Pig) -> Pig:
         self.db.commit()

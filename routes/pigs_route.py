@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from database import get_db
 from controller.pigs_controller import PigController
-from schema.pigs_schema import PigRequest, PigResponse, PigBuyerName, PigCountResponse
+from model.pig_model import PigRequest, PigResponse, PigBuyerName, PigCountResponse
 from typing import List
 from fastapi import Form, File, UploadFile
 from datetime import datetime

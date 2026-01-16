@@ -1,7 +1,9 @@
 import qrcode
 import os
 from sqlalchemy.orm import Session
-from schema.pigs_schema import Pig, PigRequest, PigBuyerName, PigCountResponse
+from model.pig_model import PigRequest, PigBuyerName, PigCountResponse
+from schema.pig_history_schema import PigHealthHistory 
+from schema.pigs_schema import Pig
 from store.pigs_store import PigStore
 from service.pigs_scan_service import QRService
 from datetime import datetime
@@ -53,10 +55,40 @@ class PigService:
         os.makedirs(folder, exist_ok=True)
         file_path = f"{folder}/{pig.id}.png"
         img.save(file_path)
-
         # Save QR URL in the pig and update
         pig.qr_url = f"/{file_path}"
-        self.store.update(pig)
+        
+        cage_name = pig.cage.name if pig.cage else "No Cage"
+        history = PigHealthHistory(
+          pig_id=pig.id,
+          illness=pig.illness,
+          vaccine=pig.vaccine,
+          vaccineDate=pig.vaccineDate,
+          vaccineNextDue=pig.vaccineNextDue,
+          lastCheckup=pig.lastCheckup,
+          healthStatus=pig.healthStatus,
+          checkupDate=pig.lastCheckup or datetime.utcnow(),
+          
+          isAlive=pig.isAlive,
+          origin=pig.origin,
+          gender=pig.gender,
+          birthDate=pig.birthDate,
+          breed=pig.breed,
+          age=pig.age,
+          weight=pig.weight,
+          price=pig.price,
+          status=pig.status,
+          cageId=pig.cageId,
+          cageName=cage_name,
+    
+          notes=f"Pig Added In Cage: {cage_name}"
+        )
+        self.store.create_history(history)
+        print("=== HISTORY INSERTED ===")
+        print("History ID:", history.id)
+        print("Pig ID:", history.pig_id)
+        print("Checkup:", history.checkupDate)
+
 
         return pig
     
@@ -119,7 +151,40 @@ class PigService:
           pig.image_url = result.get("secure_url")
 
       pig.updatedAt = datetime.utcnow()
-      return self.store.update(pig)
+      updated_pig = self.store.update(pig)
+
+      cage_name = pig.cage.name if pig.cage else "No Cage"
+      history = PigHealthHistory(
+          pig_id=pig.id,
+          illness=pig.illness,
+          vaccine=pig.vaccine,
+          vaccineDate=pig.vaccineDate,
+          vaccineNextDue=pig.vaccineNextDue,
+          lastCheckup=pig.lastCheckup,
+          healthStatus=pig.healthStatus,
+          checkupDate=pig.lastCheckup or datetime.utcnow(),
+          
+          isAlive=pig.isAlive,
+          origin=pig.origin,
+          gender=pig.gender,
+          birthDate=pig.birthDate,
+          breed=pig.breed,
+          age=pig.age,
+          weight=pig.weight,
+          price=pig.price,
+          status=pig.status,
+          cageId=pig.cageId,
+          cageName=cage_name,
+          
+          notes=f"Pig Updated In Cage: {cage_name}"
+      )
+      self.store.create_history(history)
+      print("=== HISTORY INSERTED ===")
+      print("History ID:", history.id)
+      print("Pig ID:", history.pig_id)
+      print("Checkup:", history.checkupDate)
+      
+      return updated_pig
     
     def pig_buyer_name(self, user_id: str, pig_id: str, data: PigBuyerName):
         pig = self.get_by_id(pig_id, user_id)

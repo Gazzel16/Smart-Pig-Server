@@ -2,10 +2,9 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from typing import Any, List, Optional
 from service.cages_service import CageService
-from schema.cages_schema import(
-    Cage,
-    CageRequest,
-     )
+from schema.cages_schema import Cage
+from model.cage_model import CageRequest
+
 
 class CageController:
     def __init__(self, db: Session):

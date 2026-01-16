@@ -1,7 +1,8 @@
 import qrcode
 import os
 from sqlalchemy.orm import Session
-from schema.cages_schema import Cage, CageRequest
+from schema.cages_schema import Cage
+from model.cage_model import CageRequest
 from datetime import datetime
 from typing import Any, Optional, List
 

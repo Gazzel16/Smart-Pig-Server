@@ -2,10 +2,10 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from typing import List
 from service.pigs_service import PigService
-from schema.pigs_schema import(
+from schema.pigs_schema import Pig
+from model.pig_model import(
     PigRequest,
     PigResponse,
-    Pig,
     PigBuyerName,
     PigCountResponse,
     PigAnalyticsResponse

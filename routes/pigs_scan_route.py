@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from database import get_db
 from service.pigs_service import PigService
-from schema.pigs_schema import PigResponse
+from model.pig_model import PigResponse
 
 router = APIRouter()
 
