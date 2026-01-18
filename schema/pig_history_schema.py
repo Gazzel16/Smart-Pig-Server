@@ -24,6 +24,8 @@ class PigHealthHistory(Base):
     gender = Column(String(255), nullable=True)
     birthDate = Column(String(255), nullable=True)
     breed = Column(String(255), nullable=True)
+    pigType = Column(String(255), nullable=True)
+    feed = Column(String(255), nullable=True)
     age = Column(Integer, nullable=True)
     weight = Column(String(255), nullable=True)
     price = Column(Float, nullable=True)
@@ -31,7 +33,10 @@ class PigHealthHistory(Base):
     cageId = Column(CHAR(36), nullable=False)
     cageName = Column(String(255), nullable=False)
     
+    actionAt = Column(DateTime, nullable=False, default=datetime.utcnow)
+
     createdAt = Column(DateTime, default=datetime.utcnow)
+    updatedAt = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     pig = relationship("Pig", back_populates="health_history")
     

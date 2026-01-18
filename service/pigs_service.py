@@ -74,8 +74,10 @@ class PigService:
           gender=pig.gender,
           birthDate=pig.birthDate,
           breed=pig.breed,
+          pigType=pig.pigType,
           age=pig.age,
           weight=pig.weight,
+          feed=pig.feed,
           price=pig.price,
           status=pig.status,
           cageId=pig.cageId,
@@ -169,14 +171,16 @@ class PigService:
           gender=pig.gender,
           birthDate=pig.birthDate,
           breed=pig.breed,
+          pigType=pig.pigType,
           age=pig.age,
           weight=pig.weight,
+          feed=pig.feed,
           price=pig.price,
           status=pig.status,
           cageId=pig.cageId,
           cageName=cage_name,
           
-          notes=f"Pig Updated In Cage: {cage_name}"
+          notes="Pig Update"
       )
       self.store.create_history(history)
       print("=== HISTORY INSERTED ===")
