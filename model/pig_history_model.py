@@ -19,12 +19,15 @@ class PigHealthEvent(BaseModel):
     gender: Optional[str]
     birthDate: Optional[str]
     breed: Optional[str]
+    pigType: Optional[str]
+    feed: Optional[str]
     age: Optional[int]
     weight: Optional[str]
     price: Optional[float]
     status: Optional[str]
     cageId: Optional[str]
     cageName: Optional[str]
+    actionAt: datetime
 
     class Config:
         orm_mode = True
