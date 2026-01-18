@@ -15,9 +15,11 @@ class PigResponse(BaseModel):
     cageId: Optional[str] = None
     cageName: Optional[str] = None 
     gender: Optional[str] = None
+    feed: Optional[str] = None
     status: Optional[str] = None
     birthDate: Optional[str] = None
     weight: Optional[str] = None
+    pigType: Optional[str] = None
     qr_url: Optional[str] = None 
     image_url: Optional[str] = None
     vaccineDate: Optional[datetime] = None
@@ -45,9 +47,11 @@ class PigRequest(BaseModel):
     cageId: Optional[str] = None
     image_url: Optional[str] = None
     gender: Optional[str] = None
+    feed: Optional[str] = None
     status: Optional[str] = None
     birthDate: Optional[str] = None
     weight: Optional[str] = None
+    pigType: Optional[str] = None
     vaccineDate: Optional[datetime] = None
     vaccineNextDue: Optional[datetime] = None
     healthStatus: Optional[str] = None

@@ -24,6 +24,7 @@ def get_controller(db: Session = Depends(get_db)) -> PigController:
 async def create_pig(
     name: str = Form(...),
     breed: str = Form(None),
+    pigType: str = Form(None),
     age: int = Form(None),
     price: float = Form(None),
     illness: str = Form(None),
@@ -42,6 +43,7 @@ async def create_pig(
     birthDate: str = Form(None),
     status: str = Form(None),
     weight: str = Form(None),
+    feed: str = Form(None),
     
     user_id: str = Depends(get_current_user_id),
     controller: PigController = Depends(get_controller)
@@ -52,6 +54,7 @@ async def create_pig(
     data = PigRequest(
         name=name,
         breed=breed,
+        pigType=pigType,
         age=age,
         price=price,
         illness=illness,
@@ -69,6 +72,7 @@ async def create_pig(
         birthDate=birthDate,
         status=status,
         weight=weight,
+        feed=feed,
         user_id=user_id
     )
     return controller.create(user_id=user_id, data=data, image=image)
@@ -217,6 +221,7 @@ async def update_pig(
     pig_id: str,
     name: str = Form(...),
     breed: str = Form(None),
+    pigType: str = Form(None),
     age: int = Form(None),
     price: float = Form(None),
     illness: str = Form(None),
@@ -235,6 +240,7 @@ async def update_pig(
     birthDate: str = Form(None),
     status: str = Form(None),
     weight: str = Form(None),
+    feed: str = Form(None),
     
     user_id: str = Depends(get_current_user_id),
     controller: PigController = Depends(get_controller)
@@ -245,6 +251,7 @@ async def update_pig(
     data = PigRequest(
         name=name,
         breed=breed,
+        pigType=pigType,
         age=age,
         price=price,
         illness=illness,
@@ -262,6 +269,7 @@ async def update_pig(
         birthDate=birthDate,
         status=status,
         weight=weight,
+        feed=feed,
         user_id=user_id
     )
     return controller.update(user_id=user_id, pig_id=pig_id, data=data, image=image)

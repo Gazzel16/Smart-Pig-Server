@@ -4,7 +4,7 @@ from database import get_db
 from model.auth_model import SignupRequest, SignupResponse, LoginRequest
 from controller.auth_controller import AuthController
 
-router = APIRouter()
+router = APIRouter(tags=["Authentication"])
 
 # Signup
 @router.post(
