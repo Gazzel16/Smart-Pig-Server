@@ -9,6 +9,7 @@ from routes.environment_alert_route import router as environment_alert_route
 from routes.auth_route import router as auth_route
 from routes.pig_history_route import router as pig_history_route
 from routes.feeding_schedule_routes import router as feeding_router
+from routes.relay_routes import router as relay_router
 
 from fastapi.staticfiles import StaticFiles
 from config.trigger_notification_config import run_notification
@@ -37,6 +38,7 @@ app.include_router(environment_alert_route, prefix="/api/environment_alert_notif
 app.include_router(auth_route, prefix="/api/authentication")
 app.include_router(pig_history_route, prefix="/api/pigs/health-history")
 app.include_router(feeding_router, prefix="/api/feeding_schedule")
+app.include_router(relay_router, prefix="/api", tags=["Relay"])
 
 
 # ---------------- ROOT ENDPOINT ----------------

@@ -2,11 +2,13 @@ from config.fcm_config import send_push
 
 last_notified_temp = None
 last_notified_humid = None
-TEMP_THRESHOLD = 1.0
+last_notified_relay = None
+TEMP_THRESHOLD = 2.0
 HUMID_THRESHOLD = 2.0
+RELAY_TEMP_THRESHOLD = 2.0
 
 def service_temp_humid(temp: float, humid: float, token: str = None):
-    global last_notified_humid, last_notified_temp
+    global last_notified_humid, last_notified_temp, last_notified_relay
     sent_messages = []
     
     temperature = int(temp)
@@ -53,5 +55,23 @@ def service_temp_humid(temp: float, humid: float, token: str = None):
             
             last_notified_humid = humid
             sent_messages.append(humid_msg)
+    
+    if temp > 33: 
+        relay_changed = (
+            last_notified_relay is None or
+            abs(temp - last_notified_relay) >= RELAY_TEMP_THRESHOLD
+        )
+        
+        if relay_changed:
+            relay_msg = "Activate the water sprinkler to reduce heat stress of pigs."
+            
+            send_push(
+                title="Water Sprinkler",
+                body=relay_msg
+            )
+            
+            sent_messages.append(relay_msg)
+            last_notified_relay = temp
+
             
     return sent_messages
